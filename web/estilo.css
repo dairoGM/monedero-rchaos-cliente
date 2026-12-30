@@ -45,14 +45,20 @@ h1 { font-size: 1.5rem; font-weight: 600; line-height: 1.3; letter-spacing: -.2p
 .portada::after { left: 0; bottom: calc(100px + var(--abajo)); transform: rotate(180deg); opacity: .28; -webkit-mask-image: linear-gradient(transparent 6%, #000 40%); mask-image: linear-gradient(transparent 6%, #000 40%); }
 @keyframes aparece { from { opacity: 0; } }
 .portada .centro { justify-content: center; }
-.marca { margin: 30px 0 8px; font-size: 2.125rem; font-weight: 500; letter-spacing: -.6px; }
+/* La marca, igual que en la entrada de la app de la tienda. */
+.portada .logo { width: 154px; }
+.marca { margin: 14px 0 8px; color: var(--oro); font-size: 1.875rem; font-weight: 700; letter-spacing: 1px; }
+.lema { margin-bottom: 14px; font-size: 1rem; }
 .portada .nota { font-size: .9375rem; }
 .demo { margin: 20px auto 0; padding: 8px 14px; border-radius: 12px; background: #2A2416; color: var(--oro); font-size: .8125rem; font-weight: 600; text-align: center; text-wrap: balance; }
 
 .lector { position: relative; background: #0A0B0C !important; overflow: hidden; height: 100vh; height: 100dvh; }
-.lector video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s; } .lector .viva { opacity: 1; }
+.vista { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s; } .vista.viva { opacity: 1; }
+/* En el APK la cámara está detrás de la página: esta tapa se retira cuando hay imagen. */
+.tapa { background: #0A0B0C; opacity: 1; } .tapa.viva { opacity: 0; }
+.conCamara, .conCamara #app.lector { background: transparent !important; }
 .velo { position: absolute; inset: 0; background: linear-gradient(rgba(10, 11, 12, .82) 0%, rgba(10, 11, 12, .15) 36%, rgba(10, 11, 12, .15) 66%, rgba(10, 11, 12, .85) 100%); }
-.lector > :not(video, .velo, .marco) { position: relative; }
+.lector > :not(.vista, .velo, .marco) { position: relative; }
 .aviso { padding-top: clamp(4px, 6dvh, 52px); } .aviso h1 { font-size: 1.625rem; max-width: 260px; margin: 0 auto; } .aviso .nota { margin-top: 8px; color: #D9D6CF; min-height: 1.32em; }
 .marco { position: absolute; left: 24px; right: 24px; top: 50%; aspect-ratio: 1.48; transform: translateY(-50%); }
 .marco i { position: absolute; width: 28px; height: 28px; border: 0 solid #F0D799; }
@@ -88,7 +94,7 @@ h1 { font-size: 1.5rem; font-weight: 600; line-height: 1.3; letter-spacing: -.2p
 .parada .centro { justify-content: center; gap: 10px; } .parada .centro .nota { font-size: .9375rem; max-width: 310px; }
 .apagada { width: 92px; margin-bottom: 26px; filter: grayscale(1); opacity: .5; }
 
-.titulo { font-weight: 600; }
+.titulo { font-weight: 600; } .titulo span { color: var(--oro); font-weight: 700; letter-spacing: .5px; }
 .fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .cuenta { flex: none; min-height: 212px; margin-top: 8px; padding: 20px 22px; display: flex; flex-direction: column; border-radius: 22px; background: linear-gradient(118deg, transparent 58%, rgba(255, 255, 255, .055) 58.2%, rgba(255, 255, 255, .012) 88%), linear-gradient(135deg, #2F3238 0%, #1A1C1F 48%, #101113 100%); box-shadow: inset 0 0 0 1px rgba(216, 181, 116, .3), 0 22px 44px rgba(0, 0, 0, .5); }
 .mini { width: 46px; }
@@ -117,6 +123,6 @@ h1 { font-size: 1.5rem; font-weight: 600; line-height: 1.3; letter-spacing: -.2p
 
 @media (max-height: 700px) {
   .media { width: 52px; margin-bottom: 14px; } .puntos { margin: 16px 0; }
-  .marca { margin-top: 20px; font-size: 1.875rem; } .aviso h1 { font-size: 1.375rem; }
+  .portada .logo { width: 124px; } .portada::before, .portada::after { width: 62%; } .aviso h1 { font-size: 1.375rem; }
 }
 @media (prefers-reduced-motion: reduce) { .sube, .portada::before, .portada::after, .marco b, .espera .puntos { animation: none; } }

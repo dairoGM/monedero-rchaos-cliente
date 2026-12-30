@@ -1,7 +1,8 @@
 import { CONFIG } from './config.js';
 import { consultar } from './api.js';
-import { Lector } from './lector.js';
+import { crearVista } from './lector.js';
 import { dinero, escribirCodigo, espera, fechaLarga, hora, linea, teclaPin } from './nucleo.js';
+import { prepararSonidos, sonar } from './sonidos.js';
 
 const SIN_USO = CONFIG.sinUso ?? 120_000;
 const raiz = document.getElementById('app');
@@ -66,11 +67,12 @@ const esIphone = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigato
 
 function portada() {
   codigo = null;
-  const pie = e('div', { class: 'pie' }, oro('Ver mi saldo', () => { entrar(); escanear(); }), e('div', { id: 'instalar' }));
+  const pie = e('div', { class: 'pie' }, oro('Ver mi saldo', () => { prepararSonidos(); entrar(); escanear(); }), e('div', { id: 'instalar' }));
   mostrar('portada', [
     e('div', { class: 'centro' },
-      logo('sube', 'RCHAO’S'),
-      e('h1', { class: 'marca' }, 'Mi monedero RChaos'),
+      logo('sube', ''),
+      e('h1', { class: 'marca' }, 'RCHAO’S'),
+      e('p', { class: 'lema' }, 'Mi monedero'),
       e('p', { class: 'nota' }, 'Consulta tu saldo con tu tarjeta y tu PIN')),
     CONFIG.demo && e('p', { class: 'demo' }, 'Versión de prueba con datos de ejemplo. PIN: 4827'),
     pie].filter(Boolean));
@@ -102,26 +104,25 @@ addEventListener('appinstalled', () => { instalador = null; ofrecer(); });
 
 // -------------------------------------------------------------- lector --
 function escanear() {
-  const video = e('video', { muted: true, playsinline: true, autoplay: true, 'aria-hidden': 'true' }); video.muted = true;
-  // Hasta la primera imagen no se ve: Android dibuja un icono de vídeo mientras abre la cámara.
-  video.addEventListener('playing', () => video.classList.add('viva')); video.addEventListener('emptied', () => video.classList.remove('viva'));
+  const { vista, nuevo } = crearVista(); vista.setAttribute('aria-hidden', 'true');
   const luz = e('button', { type: 'button', class: 'cuadro der', 'aria-label': 'Linterna', 'aria-pressed': 'false', hidden: true, onclick: () => {
     const on = luz.getAttribute('aria-pressed') !== 'true';
     lector.luz(on).then(() => luz.setAttribute('aria-pressed', String(on))).catch(() => { luz.hidden = true; });
   } }, icono('luz'));
   const titulo = e('h1', {}, 'Acerca el código de tu tarjeta'), nota = e('p', { class: 'nota', role: 'status' });
   const abajo = e('div', { class: 'pie' });
-  let lector = new Lector(video), reloj;
+  let lector = nuevo(vista), reloj;
 
-  const seguir = (c) => { codigo = c; pedirPin(); };
+  const seguir = (c) => { sonar('tarjeta_asignada'); codigo = c; pedirPin(); };
   const abrir = () => {
     titulo.textContent = 'Acerca el código de tu tarjeta'; nota.textContent = ''; raiz.classList.remove('sinCamara');
     lector.cerrar();
-    const este = lector = new Lector(video);
+    const este = lector = nuevo(vista);
     este.abrir({ alLeer: seguir, alAjeno: () => {
+      sonar('codigo_ajeno');
       nota.textContent = 'Ese código no es de una tarjeta de RCHAO’S'; clearTimeout(reloj); reloj = setTimeout(() => { nota.textContent = ''; }, 3500);
     } }).then(() => { luz.hidden = !este.tieneLuz; }).catch((x) => {
-      if (este !== lector || !video.isConnected) return;
+      if (este !== lector || !vista.isConnected) return;
       const negado = x?.name === 'NotAllowedError';
       raiz.classList.add('sinCamara');
       titulo.textContent = negado ? 'La cámara está desactivada' : 'No se pudo abrir la cámara';
@@ -147,7 +148,7 @@ function escanear() {
   // La cámara se apaga si la app deja de verse.
   const alVer = () => { if (document.hidden) { lector.cerrar(); luz.hidden = true; luz.setAttribute('aria-pressed', 'false'); } else abrir(); };
   document.addEventListener('visibilitychange', alVer);
-  mostrar('lector', [video, e('div', { class: 'velo' }), barra(inicio, luz), e('div', { class: 'aviso' }, titulo, nota),
+  mostrar('lector', [vista, e('div', { class: 'velo' }), barra(inicio, luz), e('div', { class: 'aviso' }, titulo, nota),
     e('div', { class: 'marco', 'aria-hidden': 'true' }, e('i'), e('i'), e('i'), e('i'), e('b')), abajo],
   () => { document.removeEventListener('visibilitychange', alVer); clearTimeout(reloj); lector.cerrar(); });
   abrir();
@@ -173,7 +174,7 @@ function pedirPin() {
     ocupado = false;
     if (r.status === 'ok') saldo(r.view);
     else if (r.status === 'wrong') { estado('PIN incorrecto', r.left === 1 ? 'Te queda 1 intento' : `Te quedan ${r.left} intentos`, 'mal'); navigator.vibrate?.(80); }
-    else parada(r);
+    else { if (r.status === 'inactive') sonar('codigo_ajeno'); parada(r); }
   };
   const teclas = [...'123456789', '', '0', '<'].map((k) => k === '' ? e('span') :
     e('button', { type: 'button', 'aria-label': k === '<' ? 'Borrar' : null, onclick: () => tecla(k) }, k === '<' ? icono('borrar', 25) : k));
@@ -207,7 +208,7 @@ function saldo(v) {
   const ajustar = () => { for (let s = 46; s >= 16; s -= 2) { cifra.style.fontSize = `${s / 16}rem`; if (cifra.firstChild.offsetWidth <= cifra.clientWidth) break; } };
   addEventListener('resize', ajustar);
   mostrar('saldo', [
-    e('div', { class: 'barra' }, e('p', { class: 'titulo' }, 'Mi monedero RChaos'), suave('Salir', inicio, null, 'claro')),
+    e('div', { class: 'barra' }, e('p', { class: 'titulo' }, 'Mi monedero ', e('span', {}, 'RCHAO’S')), suave('Salir', inicio, null, 'claro')),
     e('section', { class: 'cuenta sube' },
       e('div', { class: 'fila' }, e('p', { class: 'nota chica' }, 'Saldo disponible'), logo('mini', 'RCHAO’S')),
       cifra,

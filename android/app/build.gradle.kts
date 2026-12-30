@@ -20,6 +20,7 @@ android {
         targetSdk = 34 // desde 35 el contenido se dibuja bajo las barras del sistema
         versionName = version
         versionCode = version.split(".").map(String::toInt).let { (a, b, c) -> a * 10000 + b * 100 + c }
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     // La misma web, construida por herramientas/apk.mjs.
@@ -39,4 +40,13 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     dependenciesInfo { includeInApk = false }
+}
+
+// Las mismas versiones que la app de la tienda, para que las dos lean igual.
+dependencies {
+    implementation("androidx.activity:activity:1.9.1")
+    implementation("androidx.camera:camera-camera2:1.4.2")
+    implementation("androidx.camera:camera-lifecycle:1.4.2")
+    implementation("androidx.camera:camera-view:1.4.2")
+    implementation("com.google.mlkit:barcode-scanning:17.3.0") // modelo incluido en el APK
 }

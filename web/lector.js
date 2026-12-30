@@ -1,10 +1,63 @@
 import { leerCodigo } from './nucleo.js';
 
+/** Decide qué hacer con lo leído. Si hay varios códigos a la vista, gana el de una tarjeta. */
+function criba(lector, alLeer, alAjeno) {
+  let ajeno = 0;
+  return (textos) => {
+    const codigo = textos.map(leerCodigo).find(Boolean);
+    if (codigo) { lector.cerrar(); alLeer(codigo); } else if (textos.length && Date.now() - ajeno > 3500) { ajeno = Date.now(); alAjeno(); }
+  };
+}
+
 /**
- * Lee el QR con la cámara. Usa el lector del teléfono si lo tiene (Chrome en Android) y, si no,
+ * En el APK lee la app, con la cámara y el lector de la app de la tienda. La imagen está detrás de la
+ * página: [vista] la tapa hasta que llega, y con la clase conCamara la página no pinta fondo.
+ */
+class LectorTelefono {
+  static #turno = 0;
+  #suyo = 0; #vista; #luz = false;
+  constructor(vista) { this.#vista = vista; }
+
+  /** Lanza el error de la cámara: NotAllowedError si no hay permiso. */
+  abrir({ alLeer, alAjeno }) {
+    const suyo = this.#suyo = ++LectorTelefono.#turno, leer = criba(this, alLeer, alAjeno);
+    return new Promise((listo, falla) => {
+      window.avisoCamara = ({ turno, tipo, dato }) => {
+        if (turno !== this.#suyo) return;
+        if (tipo === 'codigo') leer(dato);
+        else if (tipo === 'error') { this.cerrar(); falla(new DOMException('Sin cámara', dato)); }
+        else { this.#luz = dato; document.documentElement.classList.add('conCamara'); this.#vista.classList.add('viva'); listo(); }
+      };
+      window.Telefono.abrirCamara(suyo);
+    });
+  }
+
+  get tieneLuz() { return this.#luz; }
+  async luz(encendida) { window.Telefono.luz(encendida); }
+
+  cerrar() {
+    if (!this.#suyo) return;
+    this.#suyo = 0; this.#luz = false;
+    window.Telefono.cerrarCamara();
+    document.documentElement.classList.remove('conCamara'); this.#vista.classList.remove('viva');
+  }
+}
+
+/** Dónde se ve la cámara y quién lee. */
+export function crearVista() {
+  if (window.Telefono?.abrirCamara) return { vista: Object.assign(document.createElement('div'), { className: 'vista tapa' }), nuevo: (v) => new LectorTelefono(v) };
+  const video = document.createElement('video');
+  Object.assign(video, { className: 'vista', muted: true, playsInline: true, autoplay: true });
+  // Hasta la primera imagen no se ve.
+  video.addEventListener('playing', () => video.classList.add('viva')); video.addEventListener('emptied', () => video.classList.remove('viva'));
+  return { vista: video, nuevo: (v) => new Lector(v) };
+}
+
+/**
+ * En la web lee el navegador. Usa el lector del teléfono si lo tiene (Chrome en Android) y, si no,
  * jsQR (iPhone), que solo se descarga entonces.
  */
-export class Lector {
+class Lector {
   #flujo = null; #video; #activo = false; #pista = null;
   constructor(video) { this.#video = video; }
 
@@ -19,15 +72,14 @@ export class Lector {
     this.#video.srcObject = flujo;
     await this.#video.play().catch(() => {});
     const leer = await crearLectura();
-    let ajeno = 0;
+    const mirar = criba(this, alLeer, alAjeno);
     const paso = async () => {
       if (!this.#activo) return;
       if (this.#video.readyState >= 2) {
         const textos = await leer(this.#video).catch(() => []);
         if (!this.#activo) return;
-        const codigo = textos.map(leerCodigo).find(Boolean);
-        if (codigo) { this.cerrar(); alLeer(codigo); return; }
-        if (textos.length && Date.now() - ajeno > 3500) { ajeno = Date.now(); alAjeno(); }
+        mirar(textos);
+        if (!this.#activo) return;
       }
       setTimeout(paso, 120);
     };

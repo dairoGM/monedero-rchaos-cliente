@@ -2,63 +2,96 @@ package com.rchaos.mimonedero;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
-import android.app.Activity;
 import android.content.pm.PackageManager;
-import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
-import android.webkit.PermissionRequest;
-import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import androidx.activity.ComponentActivity;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.util.Arrays;
 import java.util.Map;
 import java.util.TimeZone;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 /** Muestra la aplicación web que va dentro del APK. No carga páginas de internet. */
-public class MainActivity extends Activity {
-    // Dominio que Google reserva para los archivos de una app. Con https la cámara está permitida.
+public class MainActivity extends ComponentActivity {
+    // Dominio que Google reserva para los archivos de una app. La web lo trata como una página segura.
     private static final String HOST = "appassets.androidplatform.net";
     private static final String INICIO = "https://" + HOST + "/";
-    private static final String[] CAMARA = {PermissionRequest.RESOURCE_VIDEO_CAPTURE};
     private static final Map<String, String> TIPOS = Map.of(
             "html", "text/html", "js", "text/javascript", "css", "text/css", "webmanifest", "application/manifest+json",
             "png", "image/png", "svg", "image/svg+xml", "webp", "image/webp", "woff2", "font/woff2");
 
     private WebView web;
-    private PermissionRequest pendiente;
+    private Camara camara;
+    private Sonidos sonidos;
+    /** Turno del lector que espera el permiso de la cámara, o 0. */
+    private int pendiente;
 
     @Override
     @SuppressLint("SetJavaScriptEnabled")
     protected void onCreate(Bundle estado) {
         super.onCreate(estado);
         web = new WebView(this);
-        web.setBackgroundColor(getColor(R.color.fondo));
+        // Transparente: detrás está la cámara, que solo se ve donde la web no pinta fondo.
+        web.setBackgroundColor(Color.TRANSPARENT);
         web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
-        s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         web.setWebViewClient(new Cliente());
-        web.setWebChromeClient(new Permisos());
         web.addJavascriptInterface(new Telefono(), "Telefono");
-        setContentView(web);
+        sonidos = new Sonidos(this);
+        camara = new Camara(this, this::avisar);
+        FrameLayout todo = new FrameLayout(this);
+        todo.setBackgroundColor(getColor(R.color.fondo));
+        todo.addView(camara.vista);
+        todo.addView(web);
+        setContentView(todo);
         web.loadUrl(INICIO);
     }
 
-    /** Lo que la web pregunta al teléfono. */
-    private static class Telefono {
+    /** Lo que la web pide al teléfono. */
+    private class Telefono {
         /** Minutos de diferencia con UTC en ese momento, según la zona horaria del teléfono. */
         @JavascriptInterface
         public int desfase(double ms) {
             return TimeZone.getDefault().getOffset((long) ms) / 60_000;
+        }
+
+        @JavascriptInterface
+        public void abrirCamara(int turno) {
+            runOnUiThread(() -> {
+                if (hayPermiso()) { camara.abrir(turno); return; }
+                // Si ya se está preguntando, la respuesta vale para el último lector abierto.
+                boolean preguntando = pendiente != 0;
+                pendiente = turno;
+                if (!preguntando) requestPermissions(new String[] {Manifest.permission.CAMERA}, 1);
+            });
+        }
+
+        @JavascriptInterface
+        public void cerrarCamara() {
+            runOnUiThread(() -> camara.cerrar());
+        }
+
+        @JavascriptInterface
+        public void luz(boolean encendida) {
+            runOnUiThread(() -> camara.luz(encendida));
+        }
+
+        @JavascriptInterface
+        public void sonar(String nombre) {
+            runOnUiThread(() -> sonidos.sonar(nombre));
         }
     }
 
@@ -81,38 +114,28 @@ public class MainActivity extends Activity {
         }
     }
 
-    private class Permisos extends WebChromeClient {
-        /** Sin esto, Android dibuja un icono de vídeo mientras se abre la cámara. */
-        @Override
-        public Bitmap getDefaultVideoPoster() {
-            return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
-        }
+    private boolean hayPermiso() {
+        return checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+    }
 
-        @Override
-        public void onPermissionRequest(PermissionRequest p) {
-            boolean camara = HOST.equals(p.getOrigin().getHost()) && Arrays.equals(p.getResources(), CAMARA);
-            if (!camara) p.deny();
-            else if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) p.grant(CAMARA);
-            else {
-                pendiente = p;
-                requestPermissions(new String[] {Manifest.permission.CAMERA}, 1);
-            }
-        }
-
-        @Override
-        public void onPermissionRequestCanceled(PermissionRequest p) {
-            if (p == pendiente) pendiente = null;
+    private void avisar(int turno, String tipo, Object dato) {
+        try {
+            // JSON: lo que trae un código leído nunca se ejecuta.
+            String aviso = new JSONObject().put("turno", turno).put("tipo", tipo).put("dato", dato).toString();
+            web.evaluateJavascript("window.avisoCamara?.(" + aviso + ")", null);
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
         }
     }
 
     @Override
     public void onRequestPermissionsResult(int codigo, String[] permisos, int[] resultados) {
         super.onRequestPermissionsResult(codigo, permisos, resultados);
-        PermissionRequest p = pendiente;
-        pendiente = null;
-        if (p == null) return;
-        if (resultados.length > 0 && resultados[0] == PackageManager.PERMISSION_GRANTED) p.grant(CAMARA);
-        else p.deny();
+        int turno = pendiente;
+        pendiente = 0;
+        if (turno == 0) return;
+        if (hayPermiso()) camara.abrir(turno);
+        else avisar(turno, "error", "NotAllowedError");
     }
 
     /** Atrás vuelve a la portada; en la portada, sale. */
@@ -125,6 +148,8 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        camara.destruir();
+        sonidos.destruir();
         web.destroy();
         super.onDestroy();
     }

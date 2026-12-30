@@ -1,4 +1,4 @@
-# Mi monedero RChaos
+# Mi monedero RCHAO'S
 
 Aplicación para los clientes de RCHAO'S: leen su tarjeta, escriben su PIN y ven su saldo y sus movimientos. Solo consulta. Se instala en Android y en iPhone desde un enlace, sin tienda de aplicaciones.
 
@@ -6,7 +6,7 @@ Es independiente de la app con la que trabaja la tienda ([monedero-rchaos](https
 
 ## Qué hace
 
-- Lee el QR de la tarjeta con la cámara, o acepta el código escrito a mano.
+- Lee el QR de la tarjeta con la cámara, con los sonidos de la app de la tienda, o acepta el código escrito a mano.
 - Pide el PIN que el cliente ya usa en la tienda. Hasta acertarlo no muestra ningún dato, ni el nombre.
 - Muestra el nombre, desde cuándo es cliente, el saldo y los últimos 1000 movimientos. No se puede cambiar nada.
 - No guarda el código, el PIN ni el saldo en el teléfono. Vuelve a la portada al salir o tras 2 minutos sin uso.
@@ -43,7 +43,7 @@ npm run apk              # datos de ejemplo
 npm run apk -- --real    # servidor de config.json
 ```
 
-Crea `MiMonederoRChaos-<versión>.apk` en esta carpeta: la misma web, dentro de una app. Necesita Java 17 o superior y el SDK de Android, con su ruta en `android/local.properties`. Cada versión nueva hay que enviarla e instalarla; antes sube la versión en `package.json`. No sirve para iPhone.
+Crea `MiMonederoRChaos-<versión>.apk` en esta carpeta: la misma web, dentro de una app. La tarjeta la lee la propia app, con la misma cámara y el mismo lector (ML Kit) que la app de la tienda; en la web la lee el navegador. Necesita Java 17 o superior y el SDK de Android, con su ruta en `android/local.properties`. Cada versión nueva hay que enviarla e instalarla; antes sube la versión en `package.json`. No sirve para iPhone.
 
 La clave de firma está en `android/keystore/`, fuera de git. **Guarda una copia:** sin ella, una versión nueva no se instala encima de la anterior.
 
