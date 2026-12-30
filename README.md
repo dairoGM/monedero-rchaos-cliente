@@ -23,7 +23,11 @@ npm start
 
 Abre `http://localhost:8080`. Usa datos de ejemplo y no se conecta a ningún servidor; el PIN es 4827.
 
-## Publicar
+## Versión de prueba en GitHub Pages
+
+Cada cambio que llega a `main` se publica solo en https://dairogm.github.io/monedero-rchaos-cliente/, con datos de ejemplo. La primera vez hay que activarlo en GitHub: **Settings → Pages → Source → GitHub Actions**. Las pruebas en el navegador no se ejecutan ahí: pasa `npm test` antes de subir.
+
+## Publicar con datos reales
 
 1. Aplica `supabase/014_consulta_del_cliente.sql`, del proyecto monedero-rchaos, en la base de datos.
 2. Copia `config.example.json` como `config.json` y pon la dirección y la clave **pública** del proyecto de Supabase. La construcción rechaza la clave secreta.
