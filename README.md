@@ -1,0 +1,60 @@
+# Mi Monedero
+
+Aplicación para los clientes de RCHAO'S: leen su tarjeta, escriben su PIN y ven su saldo y sus movimientos. Solo consulta. Se instala en Android y en iPhone desde un enlace, sin tienda de aplicaciones.
+
+Es independiente de la app con la que trabaja la tienda ([monedero-rchaos](https://github.com/dairoGM/monedero-rchaos)). Las dos usan la misma base de datos.
+
+## Qué hace
+
+- Lee el QR de la tarjeta con la cámara, o acepta el código escrito a mano.
+- Pide el PIN que el cliente ya usa en la tienda. Hasta acertarlo no muestra ningún dato, ni el nombre.
+- Muestra el nombre, desde cuándo es cliente, el saldo y los últimos 1000 movimientos. No se puede cambiar nada.
+- No guarda el código, el PIN ni el saldo en el teléfono. Vuelve a la portada al salir o tras 2 minutos sin uso.
+- Abre sin conexión, pero consultar el saldo necesita internet.
+
+## Probar en este equipo
+
+Necesita Node 22 o superior.
+
+```
+npm install
+npm start
+```
+
+Abre `http://localhost:8080`. Usa datos de ejemplo y no se conecta a ningún servidor; el PIN es 4827.
+
+## Publicar
+
+1. Aplica `supabase/014_consulta_del_cliente.sql`, del proyecto monedero-rchaos, en la base de datos.
+2. Copia `config.example.json` como `config.json` y pon la dirección y la clave **pública** del proyecto de Supabase. La construcción rechaza la clave secreta.
+3. Ejecuta `npm run build -- --real`.
+4. Sube el contenido de `dist/` a un alojamiento con HTTPS. Sin HTTPS no funcionan la cámara ni la instalación.
+
+Al publicar una versión nueva, los teléfonos la descargan al abrir la app o al volver a ella.
+
+## Instalar
+
+- **Android:** abre el enlace en Chrome y toca «Instalar en este teléfono».
+- **iPhone:** abre el enlace en Safari, toca Compartir y elige «Añadir a pantalla de inicio».
+
+## Seguridad
+
+- La página solo lleva la clave pública. Las tablas están cerradas, y la consulta exige un código de tarjeta y su PIN (`app_client_view`).
+- Tras 5 PIN incorrectos seguidos, la consulta de ese cliente se detiene 15 minutos. Cada 5 fallos más, el doble, hasta 24 horas. Los retiros en la tienda siguen funcionando, y ponerle un PIN nuevo la desbloquea.
+- El servidor no envía las notas de los movimientos, quién los hizo, el teléfono ni el PIN.
+
+## Pruebas
+
+```
+npm test
+```
+
+Recorren la app en Chrome con una cámara simulada; si no lo encuentra, pon su ruta en la variable `CHROME`. Las imágenes quedan en `capturas/`. La prueba contra el servidor necesita el proyecto `Monedero-RChaos` en la carpeta de al lado, con `npm install` hecho en `supabase/test`; si no está, se omite.
+
+## Estructura
+
+```
+web/           la aplicación, sin dependencias salvo jsQR para leer el QR en iPhone
+herramientas/  construcción, servidor local e iconos
+pruebas/       reglas, pantallas, instalación y servidor
+```

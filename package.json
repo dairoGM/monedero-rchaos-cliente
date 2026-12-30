@@ -1,0 +1,17 @@
+{
+  "name": "monedero-rchaos-cliente",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node herramientas/construir.mjs",
+    "start": "node herramientas/construir.mjs && node herramientas/servir.mjs",
+    "test": "node --test pruebas/nucleo.test.mjs pruebas/pantallas.test.mjs pruebas/instalable.test.mjs pruebas/servidor.test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "jsqr": "^1.4.0",
+    "puppeteer-core": "^26.3.0",
+    "qrcode": "^1.5.4"
+  }
+}
