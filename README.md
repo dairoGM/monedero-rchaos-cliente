@@ -1,4 +1,4 @@
-# Mi Monedero
+# Mi monedero RChaos
 
 Aplicación para los clientes de RCHAO'S: leen su tarjeta, escriben su PIN y ven su saldo y sus movimientos. Solo consulta. Se instala en Android y en iPhone desde un enlace, sin tienda de aplicaciones.
 
@@ -43,7 +43,7 @@ npm run apk              # datos de ejemplo
 npm run apk -- --real    # servidor de config.json
 ```
 
-Crea `MiMonedero-<versión>.apk` en esta carpeta: la misma web, dentro de una app. Necesita Java 17 o superior y el SDK de Android, con su ruta en `android/local.properties`. Cada versión nueva hay que enviarla e instalarla; antes sube la versión en `package.json`. No sirve para iPhone.
+Crea `MiMonederoRChaos-<versión>.apk` en esta carpeta: la misma web, dentro de una app. Necesita Java 17 o superior y el SDK de Android, con su ruta en `android/local.properties`. Cada versión nueva hay que enviarla e instalarla; antes sube la versión en `package.json`. No sirve para iPhone.
 
 La clave de firma está en `android/keystore/`, fuera de git. **Guarda una copia:** sin ella, una versión nueva no se instala encima de la anterior.
 

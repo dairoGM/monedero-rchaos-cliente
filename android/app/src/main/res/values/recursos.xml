@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Mi Monedero</string>
+    <string name="app_name">Mi monedero RChaos</string>
     <color name="fondo">#0D0E10</color>
     <color name="barra">#1E2023</color>
     <style name="Tema" parent="android:Theme.Material.NoActionBar">

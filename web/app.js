@@ -70,7 +70,7 @@ function portada() {
   mostrar('portada', [
     e('div', { class: 'centro' },
       logo('sube', 'RCHAO’S'),
-      e('h1', { class: 'marca' }, 'Mi Monedero'),
+      e('h1', { class: 'marca' }, 'Mi monedero RChaos'),
       e('p', { class: 'nota' }, 'Consulta tu saldo con tu tarjeta y tu PIN')),
     CONFIG.demo && e('p', { class: 'demo' }, 'Versión de prueba con datos de ejemplo. PIN: 4827'),
     pie].filter(Boolean));
@@ -207,7 +207,7 @@ function saldo(v) {
   const ajustar = () => { for (let s = 46; s >= 16; s -= 2) { cifra.style.fontSize = `${s / 16}rem`; if (cifra.firstChild.offsetWidth <= cifra.clientWidth) break; } };
   addEventListener('resize', ajustar);
   mostrar('saldo', [
-    e('div', { class: 'barra' }, e('p', { class: 'titulo' }, 'Mi Monedero'), suave('Salir', inicio, null, 'claro')),
+    e('div', { class: 'barra' }, e('p', { class: 'titulo' }, 'Mi monedero RChaos'), suave('Salir', inicio, null, 'claro')),
     e('section', { class: 'cuenta sube' },
       e('div', { class: 'fila' }, e('p', { class: 'nota chica' }, 'Saldo disponible'), logo('mini', 'RCHAO’S')),
       cifra,

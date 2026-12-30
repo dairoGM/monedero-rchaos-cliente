@@ -1,7 +1,7 @@
 {
   "id": "mi-monedero",
-  "name": "Mi Monedero RCHAO’S",
-  "short_name": "Mi Monedero",
+  "name": "Mi monedero RChaos",
+  "short_name": "Mi monedero RChaos",
   "description": "Consulta el saldo de tu tarjeta de RCHAO’S.",
   "lang": "es",
   "start_url": "./",
