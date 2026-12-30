@@ -4,3 +4,10 @@ dist-prueba*/
 capturas/
 config.json
 .env*
+dist-apk/
+*.apk
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/keystore/

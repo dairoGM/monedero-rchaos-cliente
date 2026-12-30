@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { corto, dinero, escribirCodigo, espera, fechaCorta, fechaLarga, hora, leerCodigo, linea, teclaPin } from '../web/nucleo.js';
+import { corto, dinero, diaYMes, escribirCodigo, espera, fechaLarga, hora, leerCodigo, linea, teclaPin } from '../web/nucleo.js';
 import { leerConfig } from '../herramientas/construir.mjs';
 
 test('código de la tarjeta', () => {
@@ -17,8 +17,11 @@ test('fechas y esperas', () => {
   const d = (...a) => new Date(...a).getTime();
   assert.equal(fechaLarga(d(2026, 11, 17)), '17 de diciembre de 2026');
   assert.deepEqual([d(2026, 0, 1, 0, 5), d(2026, 0, 1, 12, 0), d(2026, 0, 1, 15, 1)].map((x) => hora(x).replaceAll('\u00A0', ' ')), ['12:05 a. m.', '12:00 p. m.', '3:01 p. m.']);
-  assert.deepEqual(fechaCorta(d(2025, 8, 3), d(2026, 0, 1)), { dia: '3 sept', anio: '2025' });
-  assert.equal(fechaCorta(d(2026, 8, 3), d(2026, 10, 1)).anio, '');
+  assert.deepEqual(diaYMes(d(2025, 8, 3), d(2026, 0, 1)), { dia: '3', mes: 'Septiembre 2025' });
+  assert.deepEqual(diaYMes(d(2026, 8, 30), d(2026, 10, 1)), { dia: '30', mes: 'Septiembre' });
+  // En la app de Android manda la hora del teléfono, aunque el navegador interno tenga otra.
+  globalThis.Telefono = { desfase: () => -240 }; const t = Date.UTC(2027, 0, 1, 2, 11);
+  try { assert.deepEqual([hora(t).replaceAll('\u00A0', ' '), fechaLarga(t), diaYMes(t, t).dia], ['10:11 p. m.', '31 de diciembre de 2026', '31']); } finally { delete globalThis.Telefono; }
   assert.deepEqual([1, 15, 59, 60, 61, 1440].map(espera), ['1 minuto', '15 minutos', '59 minutos', '1 hora', '2 horas', '24 horas']);
 });
 test('movimientos', () => {

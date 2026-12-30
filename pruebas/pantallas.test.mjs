@@ -35,7 +35,7 @@ test('pantallas, con datos de ejemplo', async (t) => {
 
   await t.test('usa el lector del teléfono si lo tiene y avisa de un código ajeno', async () => {
     const a = await abrir(chrome, url, { antes: () => { let n = 0; window.BarcodeDetector = class { static async getSupportedFormats() { return ['qr_code']; } async detect() { return [{ rawValue: ++n < 8 ? 'https://otro.example' : 'RC-000777-ABCD' }]; } }; } });
-    await a.tocar('Ver mi saldo'); await a.ver('no es de una tarjeta'); await a.foto('2-lector'); await a.ver('RC-000777-ABCD'); await a.p.close();
+    await a.tocar('Ver mi saldo'); await a.ver('no es de una tarjeta'); assert.ok(await a.p.$('video.viva')); await a.foto('2-lector'); await a.ver('RC-000777-ABCD'); await a.p.close();
   });
 
   await t.test('sin permiso de cámara se puede escribir el código', async () => {
@@ -63,7 +63,7 @@ test('pantallas, con datos de ejemplo', async (t) => {
 
   await t.test('en iPhone explica cómo instalarla', async () => {
     const a = await abrir(chrome, url, { antes: () => Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari' }) });
-    await a.tocar('Instalar en este iPhone'); await a.ver('Añadir a pantalla de inicio'); await a.foto('9-iphone'); await a.tocar('Entendido'); assert.equal(await a.p.$('dialog'), null); await a.p.close();
+    await a.tocar('Instalar en este iPhone'); await a.ver('Añadir a pantalla de inicio'); await a.foto('9-iphone'); await a.tocar('Entendido'); await a.p.waitForFunction(() => !document.querySelector('dialog'), { timeout: 3000 }); await a.p.close();
   });
 });
 

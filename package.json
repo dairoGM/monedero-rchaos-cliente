@@ -1,10 +1,11 @@
 {
   "name": "monedero-rchaos-cliente",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node herramientas/construir.mjs",
+    "apk": "node herramientas/apk.mjs",
     "start": "node herramientas/construir.mjs && node herramientas/servir.mjs",
     "test": "node --test pruebas/nucleo.test.mjs pruebas/pantallas.test.mjs pruebas/instalable.test.mjs pruebas/servidor.test.mjs"
   },

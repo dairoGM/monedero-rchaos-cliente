@@ -24,20 +24,28 @@ export function dinero(centavos) {
 export const corto = (centesimas) => dinero(centesimas).replace(/\.00$|0$/, '');
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-const CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
+
+/**
+ * Fecha con la hora del teléfono en sus campos UTC. El navegador interno de Android trae su propia
+ * tabla de zonas horarias y puede ir una hora mal: en la app, el desfase lo da el teléfono.
+ */
+function local(ms) {
+  const minutos = globalThis.Telefono?.desfase(ms) ?? -new Date(ms).getTimezoneOffset();
+  return new Date(ms + minutos * 60_000);
+}
 
 export function hora(ms) {
-  const d = new Date(ms), h = d.getHours();
-  return `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}\u00A0${h < 12 ? 'a' : 'p'}.\u00A0m.`;
+  const d = local(ms), h = d.getUTCHours();
+  return `${h % 12 || 12}:${String(d.getUTCMinutes()).padStart(2, '0')}\u00A0${h < 12 ? 'a' : 'p'}.\u00A0m.`;
 }
 export function fechaLarga(ms) {
-  const d = new Date(ms);
-  return `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
+  const d = local(ms);
+  return `${d.getUTCDate()} de ${MESES[d.getUTCMonth()]} de ${d.getUTCFullYear()}`;
 }
-/** Día y mes; el año va aparte y solo si no es el actual. */
-export function fechaCorta(ms, ahora) {
-  const d = new Date(ms), anio = d.getFullYear();
-  return { dia: `${d.getDate()} ${CORTOS[d.getMonth()]}`, anio: anio === new Date(ahora).getFullYear() ? '' : String(anio) };
+/** Día, y el mes que encabeza su grupo: lleva el año solo si no es el actual. */
+export function diaYMes(ms, ahora) {
+  const d = local(ms), anio = d.getUTCFullYear(), mes = MESES[d.getUTCMonth()];
+  return { dia: String(d.getUTCDate()), mes: mes[0].toUpperCase() + mes.slice(1) + (anio === local(ahora).getUTCFullYear() ? '' : ` ${anio}`) };
 }
 
 export function espera(minutos) {
@@ -56,7 +64,7 @@ export function linea(m, ahora) {
     detalle: cambio ? `${dinero(m.usd_cents)} USD a ${corto(m.rate_cents)}${m.fee_bp ? `, −${corto(m.fee_bp)} %` : ''}` : hora(m.at),
     importe: (entra ? '+' : '−') + dinero(m.cents),
     saldo: dinero(m.balance),
-    ...fechaCorta(m.at, ahora),
+    ...diaYMes(m.at, ahora),
   };
 }
 

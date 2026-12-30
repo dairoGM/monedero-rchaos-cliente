@@ -36,7 +36,18 @@ Cada cambio que llega a `main` se publica solo en https://dairogm.github.io/mone
 
 Al publicar una versión nueva, los teléfonos la descargan al abrir la app o al volver a ella.
 
-## Instalar
+## APK para Android
+
+```
+npm run apk              # datos de ejemplo
+npm run apk -- --real    # servidor de config.json
+```
+
+Crea `MiMonedero-<versión>.apk` en esta carpeta: la misma web, dentro de una app. Necesita Java 17 o superior y el SDK de Android, con su ruta en `android/local.properties`. Cada versión nueva hay que enviarla e instalarla; antes sube la versión en `package.json`. No sirve para iPhone.
+
+La clave de firma está en `android/keystore/`, fuera de git. **Guarda una copia:** sin ella, una versión nueva no se instala encima de la anterior.
+
+## Instalar desde el enlace
 
 - **Android:** abre el enlace en Chrome y toca «Instalar en este teléfono».
 - **iPhone:** abre el enlace en Safari, toca Compartir y elige «Añadir a pantalla de inicio».
@@ -59,6 +70,7 @@ Recorren la app en Chrome con una cámara simulada; si no lo encuentra, pon su r
 
 ```
 web/           la aplicación, sin dependencias salvo jsQR para leer el QR en iPhone
-herramientas/  construcción, servidor local e iconos
+android/       la app que envuelve la web para crear el APK
+herramientas/  construcción, APK, servidor local e iconos
 pruebas/       reglas, pantallas, instalación y servidor
 ```

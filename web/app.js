@@ -33,7 +33,7 @@ function icono(nombre, lado = 23) {
   p.setAttribute('d', TRAZOS[nombre]); s.append(p);
   return s;
 }
-const tarjeta = (clase = '') => e('img', { class: `tarjeta ${clase}`, src: 'img/tarjeta_frente.webp', width: 1080, height: 719, alt: '' });
+const logo = (clase = '', alt = '') => e('img', { class: `logo ${clase}`, src: 'img/logo.webp', width: 305, height: 270, alt });
 const oro = (texto, onclick) => e('button', { type: 'button', class: 'oro', onclick }, texto);
 const suave = (texto, onclick, ic, clase = '') => e('button', { type: 'button', class: `suave ${clase}`, onclick }, ic && icono(ic, 19), e('span', {}, texto));
 const barra = (onclick, derecha) => e('div', { class: 'barra' }, e('button', { type: 'button', class: 'cuadro izq', 'aria-label': 'Volver', onclick }, icono('volver')), derecha);
@@ -69,10 +69,9 @@ function portada() {
   const pie = e('div', { class: 'pie' }, oro('Ver mi saldo', () => { entrar(); escanear(); }), e('div', { id: 'instalar' }));
   mostrar('portada', [
     e('div', { class: 'centro' },
-      e('img', { class: 'logo', src: 'img/logo.webp', alt: 'RCHAO’S' }),
+      logo('sube', 'RCHAO’S'),
       e('h1', { class: 'marca' }, 'Mi Monedero'),
-      e('p', { class: 'nota' }, 'Tu saldo, con tu tarjeta y tu PIN'),
-      tarjeta('grande sube')),
+      e('p', { class: 'nota' }, 'Consulta tu saldo con tu tarjeta y tu PIN')),
     CONFIG.demo && e('p', { class: 'demo' }, 'Versión de prueba con datos de ejemplo. PIN: 4827'),
     pie].filter(Boolean));
   ofrecer();
@@ -104,6 +103,8 @@ addEventListener('appinstalled', () => { instalador = null; ofrecer(); });
 // -------------------------------------------------------------- lector --
 function escanear() {
   const video = e('video', { muted: true, playsinline: true, autoplay: true, 'aria-hidden': 'true' }); video.muted = true;
+  // Hasta la primera imagen no se ve: Android dibuja un icono de vídeo mientras abre la cámara.
+  video.addEventListener('playing', () => video.classList.add('viva')); video.addEventListener('emptied', () => video.classList.remove('viva'));
   const luz = e('button', { type: 'button', class: 'cuadro der', 'aria-label': 'Linterna', 'aria-pressed': 'false', hidden: true, onclick: () => {
     const on = luz.getAttribute('aria-pressed') !== 'true';
     lector.luz(on).then(() => luz.setAttribute('aria-pressed', String(on))).catch(() => { luz.hidden = true; });
@@ -178,7 +179,7 @@ function pedirPin() {
     e('button', { type: 'button', 'aria-label': k === '<' ? 'Borrar' : null, onclick: () => tecla(k) }, k === '<' ? icono('borrar', 25) : k));
   const fisico = (ev) => { if (ev.ctrlKey || ev.metaKey || ev.altKey) return; if (/^\d$/.test(ev.key)) tecla(ev.key); else if (ev.key === 'Backspace') tecla('<'); };
   addEventListener('keydown', fisico);
-  mostrar('pin', [barra(escanear), e('div', { class: 'centro' }, tarjeta('media sube'), e('p', { class: 'codigo' }, codigo), titulo, nota, puntos), e('div', { class: 'teclas' }, teclas)],
+  mostrar('pin', [barra(escanear), e('div', { class: 'centro' }, logo('media'), titulo, nota, puntos, e('p', { class: 'codigo' }, `Tarjeta ${codigo}`)), e('div', { class: 'teclas' }, teclas)],
     () => { corte.abort(); removeEventListener('keydown', fisico); pin = ''; });
   pintar();
 }
@@ -187,7 +188,7 @@ function pedirPin() {
 function saldo(v) {
   const [entero, decimales] = dinero(v.balance).split('.');
   const cifra = e('p', { class: `cifra${v.balance < 0 ? ' mal' : ''}` }, e('span', {}, entero, e('small', {}, `.${decimales} `), e('abbr', {}, 'CUP')));
-  const lista = e('ul', { class: 'movimientos' });
+  const lista = e('div', { class: 'movimientos' });
   const vacio = e('p', { class: 'nota vacio' });
   const pestanas = ['Todo', 'Asignaciones', 'Retiros'].map((t, i) => e('button', { type: 'button', onclick: () => filtrar(i) }, t));
   const todas = v.movements.map((m) => linea(m, v.now));
@@ -195,23 +196,24 @@ function saldo(v) {
     pestanas.forEach((p, j) => p.setAttribute('aria-pressed', String(i === j)));
     const ver = todas.filter((l) => i === 0 || l.entra === (i === 1));
     vacio.textContent = todas.length ? 'No hay movimientos para mostrar.' : 'Aún no tienes movimientos.'; vacio.hidden = ver.length > 0;
-    lista.replaceChildren(...ver.map((l) => e('li', {},
-      e('div', { class: 'dia' }, l.dia, l.anio && e('small', {}, l.anio)),
+    const meses = new Map(); for (const l of ver) meses.set(l.mes, [...(meses.get(l.mes) ?? []), l]);
+    lista.replaceChildren(...[...meses].map(([mes, lineas]) => e('section', {}, e('h3', {}, mes), e('ul', {}, lineas.map((l) => e('li', {},
+      e('div', { class: 'dia' }, l.dia),
       e('div', { class: 'que' }, e('strong', {}, l.titulo), e('span', {}, l.detalle)),
-      e('div', { class: 'cuanto' }, e('strong', { class: l.entra ? 'entra' : null }, l.importe), e('span', {}, `Saldo ${l.saldo}`)))));
+      e('div', { class: 'cuanto' }, e('strong', { class: l.entra ? 'entra' : null }, l.importe), e('span', {}, `Saldo ${l.saldo}`))))))));
   };
   filtrar(0);
   // La cifra se encoge hasta caber: nunca se corta un saldo.
-  const ajustar = () => { for (let s = 58; s >= 18; s -= 2) { cifra.style.fontSize = `${s / 16}rem`; if (cifra.firstChild.offsetWidth <= cifra.clientWidth) break; } };
+  const ajustar = () => { for (let s = 46; s >= 16; s -= 2) { cifra.style.fontSize = `${s / 16}rem`; if (cifra.firstChild.offsetWidth <= cifra.clientWidth) break; } };
   addEventListener('resize', ajustar);
   mostrar('saldo', [
-    e('div', { class: 'cabeza' },
-      e('div', { class: 'barra' }, e('img', { class: 'mini', src: 'img/logo.webp', alt: 'RCHAO’S' }), suave('Salir', inicio, null, 'claro')),
-      e('h1', {}, v.name), e('p', { class: 'nota chica' }, `Cliente desde el ${fechaLarga(v.since)}`),
-      e('p', { class: 'nota chica aire' }, 'Saldo disponible'), cifra,
-      e('div', { class: 'bolsillo', 'aria-hidden': 'true' }, tarjeta('asoma sube'))),
-    e('section', { class: 'hojaMov' },
-      e('div', { class: 'fila' }, e('h2', {}, 'Movimientos'), e('span', { class: 'nota chica' }, `Actualizado ${hora(v.now)}`)),
+    e('div', { class: 'barra' }, e('p', { class: 'titulo' }, 'Mi Monedero'), suave('Salir', inicio, null, 'claro')),
+    e('section', { class: 'cuenta sube' },
+      e('div', { class: 'fila' }, e('p', { class: 'nota chica' }, 'Saldo disponible'), logo('mini', 'RCHAO’S')),
+      cifra,
+      e('div', { class: 'titular' }, e('h1', {}, v.name), e('p', { class: 'nota chica' }, `Cliente desde el ${fechaLarga(v.since)}`))),
+    e('section', { class: 'historial' },
+      e('div', { class: 'fila' }, e('h2', {}, 'Movimientos'), e('span', { class: 'nota chica' }, `Al día a las ${hora(v.now)}`)),
       e('div', { class: 'pestanas' }, pestanas), lista, vacio)],
   () => removeEventListener('resize', ajustar));
   ajustar(); document.fonts?.ready.then(ajustar);
@@ -226,7 +228,7 @@ function parada({ status, minutes }) {
     locked: ['Consulta en pausa', `Hubo varios intentos con un PIN incorrecto. Vuelve a probar en ${espera(minutes)}. En la tienda tu tarjeta sigue funcionando.`, final],
     offline: ['Sin conexión', 'Tu saldo se consulta por internet. Revisa la conexión y vuelve a intentarlo.', ['Intentar de nuevo', pedirPin]],
   }[status] ?? ['No se pudo consultar', 'Inténtalo más tarde o pregunta en la tienda.', final];
-  mostrar('parada', [barra(inicio), e('div', { class: 'centro' }, tarjeta('apagada'), e('h1', {}, titulo), e('p', { class: 'nota' }, texto)),
+  mostrar('parada', [barra(inicio), e('div', { class: 'centro' }, logo('apagada'), e('h1', {}, titulo), e('p', { class: 'nota' }, texto)),
     e('div', { class: 'pie' }, oro(boton, accion), accion !== inicio && suave('Volver al inicio', inicio, null, 'claro'))]);
 }
 
