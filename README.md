@@ -43,7 +43,7 @@ npm run apk              # datos de ejemplo
 npm run apk -- --real    # servidor de config.json
 ```
 
-Crea `MiMonederoRChaos-<versión>.apk` en esta carpeta: la misma web, dentro de una app. La tarjeta la lee la propia app, con la misma cámara y el mismo lector (ML Kit) que la app de la tienda; en la web la lee el navegador. Necesita Java 17 o superior y el SDK de Android, con su ruta en `android/local.properties`. Cada versión nueva hay que enviarla e instalarla; antes sube la versión en `package.json`. No sirve para iPhone.
+Crea `MiMonederoRChaos-<versión>.apk` en esta carpeta: la misma web, dentro de una app. La tarjeta la lee la propia app, con la misma cámara y el mismo lector (ML Kit) que la app de la tienda; en la web la lee el navegador. Necesita Java 17 o superior y el SDK de Android, con su ruta en `android/local.properties`. Cada versión nueva hay que enviarla e instalarla; antes sube la versión en `package.json`. No sirve para iPhone. La app de la tienda lleva este APK dentro para compartirlo: después de cambiar la versión hay que compilarla también.
 
 La clave de firma está en `android/keystore/`, fuera de git. **Guarda una copia:** sin ella, una versión nueva no se instala encima de la anterior.
 

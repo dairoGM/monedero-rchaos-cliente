@@ -1,12 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { abrir, preparar } from './ayuda.mjs';
+
+const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 test('pantallas, con datos de ejemplo', async (t) => {
   const { url, chrome } = await preparar(t, 'pantallas', { config: { sinSw: true } });
 
   await t.test('del QR al saldo, y salir', async () => {
-    const a = await abrir(chrome, url); await a.ver('Ver mi saldo'); await a.foto('1-portada');
+    const a = await abrir(chrome, url); await a.ver('Ver mi saldo'); await a.ver(`Versión ${version}`); await a.foto('1-portada');
     await a.tocar('Ver mi saldo'); await a.ver('Acerca el código'); await a.ver('RC-000104-J6PC'); await a.foto('3-pin');
     // La cámara queda apagada en cuanto lee.
     assert.equal(await a.p.evaluate(() => document.querySelector('video')), null);

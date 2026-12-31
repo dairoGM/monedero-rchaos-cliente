@@ -67,7 +67,7 @@ const esIphone = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigato
 
 function portada() {
   codigo = null;
-  const pie = e('div', { class: 'pie' }, oro('Ver mi saldo', () => { prepararSonidos(); entrar(); escanear(); }), e('div', { id: 'instalar' }));
+  const pie = e('div', { class: 'pie' }, oro('Ver mi saldo', () => { prepararSonidos(); entrar(); escanear(); }), e('div', { id: 'instalar' }), e('p', { class: 'version' }, `Versión ${CONFIG.version}`));
   mostrar('portada', [
     e('div', { class: 'centro' },
       logo('sube', ''),

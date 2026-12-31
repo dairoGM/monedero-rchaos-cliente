@@ -11,7 +11,8 @@ export async function construir(config, destino = 'dist') {
   rmSync(dist, { recursive: true, force: true }); mkdirSync(dist, { recursive: true });
   cpSync(join(base, 'web'), dist, { recursive: true });
   await build({ entryPoints: [join(base, 'node_modules/jsqr/dist/jsQR.js')], outfile: join(dist, 'lib/jsqr.js'), bundle: true, format: 'esm', minify: true, logLevel: 'error' });
-  writeFileSync(join(dist, 'config.js'), `export const CONFIG = ${JSON.stringify(config)};\n`);
+  const { version } = JSON.parse(readFileSync(join(base, 'package.json'), 'utf8'));
+  writeFileSync(join(dist, 'config.js'), `export const CONFIG = ${JSON.stringify({ version, ...config })};\n`);
   const cambia = (f, pares) => { const r = join(dist, f); let t = readFileSync(r, 'utf8'); for (const [a, b] of pares) { if (!t.includes(a)) throw new Error(`${f}: falta ${a}`); t = t.replace(a, () => b); } writeFileSync(r, t); };
   // La página solo puede hablar con ese servidor.
   cambia('index.html', [['__ORIGEN__', config.demo ? '' : new URL(config.url).origin]]);
