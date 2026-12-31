@@ -23,18 +23,18 @@ npm start
 
 Abre `http://localhost:8080`. Usa datos de ejemplo y no se conecta a ningún servidor; el PIN es 4827.
 
-## Versión de prueba en GitHub Pages
+## Página publicada
 
-Cada cambio que llega a `main` se publica solo en https://dairogm.github.io/monedero-rchaos-cliente/, con datos de ejemplo. La primera vez hay que activarlo en GitHub: **Settings → Pages → Source → GitHub Actions**. Las pruebas en el navegador no se ejecutan ahí: pasa `npm test` antes de subir.
+Cada cambio que llega a `main` se publica solo en https://dairogm.github.io/monedero-rchaos-cliente/, **conectado a los datos reales**. Es la versión para iPhone; también sirve en Android. La dirección y la clave pública de Supabase están en `.github/workflows/pages.yml`. Las pruebas en el navegador no se ejecutan ahí: pasa `npm test` antes de subir.
 
-## Publicar con datos reales
+Los teléfonos descargan la versión nueva al abrir la app o al volver a ella.
 
-1. Aplica `supabase/014_consulta_del_cliente.sql`, del proyecto monedero-rchaos, en la base de datos.
-2. Copia `config.example.json` como `config.json` y pon la dirección y la clave **pública** del proyecto de Supabase. La construcción rechaza la clave secreta.
-3. Ejecuta `npm run build -- --real`.
-4. Sube el contenido de `dist/` a un alojamiento con HTTPS. Sin HTTPS no funcionan la cámara ni la instalación.
+La base de datos necesita `supabase/014_consulta_del_cliente.sql`, del proyecto monedero-rchaos.
 
-Al publicar una versión nueva, los teléfonos la descargan al abrir la app o al volver a ella.
+## Construir con datos reales en este equipo
+
+1. Copia `config.example.json` como `config.json` y pon la dirección y la clave **pública** del proyecto de Supabase. La construcción rechaza la clave secreta.
+2. Ejecuta `npm run build -- --real`. El resultado queda en `dist/` y sirve para cualquier alojamiento con HTTPS. Sin HTTPS no funcionan la cámara ni la instalación.
 
 ## APK para Android
 

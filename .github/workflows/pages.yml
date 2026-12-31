@@ -1,5 +1,5 @@
-# Publica la versión con datos de ejemplo en GitHub Pages. No se conecta a la base de datos.
-name: Publicar versión de prueba
+# Publica la app en GitHub Pages, conectada a los datos reales.
+name: Publicar la app
 on:
   push:
     branches: [main]
@@ -22,7 +22,12 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: node --test pruebas/nucleo.test.mjs
-      - run: npm run build
+      # La clave es la pública: la página la lleva a la vista. Aquí nunca va la secreta; la construcción la rechaza.
+      - run: echo "{\"url\":\"$SUPABASE_URL\",\"key\":\"$SUPABASE_KEY\"}" > config.json
+        env:
+          SUPABASE_URL: https://zxmswbrgfiuddjfnooxx.supabase.co/
+          SUPABASE_KEY: sb_publishable_uXLdQkh1leEFXvP7tkU0hw_sJeIYHtI
+      - run: npm run build -- --real
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
